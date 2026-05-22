@@ -5,11 +5,14 @@ import json
 from pathlib import Path
 
 from .agent import ExecutionController, LLMExecutionController
+from .env import load_dotenv
 from .llm import OpenAIResponsesDecisionProvider, ScriptedDecisionProvider
 from .orchestrator import run_agentic_flow
 
 
 def main(argv: list[str] | None = None) -> int:
+    load_dotenv()
+
     parser = argparse.ArgumentParser(description="Run the TIO agentic orchestrator.")
     parser.add_argument("--nl", help="Natural-language intent.")
     parser.add_argument("--jsonld", type=Path, help="Existing TIO JSON-LD file.")

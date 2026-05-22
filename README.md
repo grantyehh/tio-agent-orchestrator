@@ -33,11 +33,19 @@ state trace format.
 
 ## Run With The LLM Agent
 
-Set an OpenAI API key, then run the LLM controller. The LLM decides each next
-TMF-style tool call from the current state and the available action list.
+Set an OpenAI API key in `.env`, then run the LLM controller. The CLI reads
+`.env` from the project directory and does not override variables that are
+already exported in the shell.
 
 ```bash
-export OPENAI_API_KEY="..."
+OPENAI_API_KEY=...
+OPENAI_MODEL=gpt-5-mini
+```
+
+The LLM decides each next TMF-style tool call from the current state and the
+available action list.
+
+```bash
 PYTHONPATH=src python3 -m tio_agent_orchestrator.cli \
   --controller llm \
   --nl "確保星河銀行總部到所有分點延遲 p95 小於 50ms" \
