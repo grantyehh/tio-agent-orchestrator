@@ -46,7 +46,7 @@ class TMFRequestHandler(BaseHTTPRequestHandler):
             request = self._read_json()
             result = handler(request)
             if isinstance(result, dict):
-                result = {"source": "tmf-http-server", **result}
+                result = add_server_source(self.path, result)
             self._write_json(result)
         except Exception as exc:  # pragma: no cover - defensive server boundary
             self._write_json({"error": str(exc)}, status=500)
@@ -69,6 +69,12 @@ class TMFRequestHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
+
+
+def add_server_source(path: str, result: dict[str, Any]) -> dict[str, Any]:
+    if path == "/resource-domain/netconfig/render":
+        return result
+    return {"source": "tmf-http-server", **result}
 
 
 def main(argv: list[str] | None = None) -> int:

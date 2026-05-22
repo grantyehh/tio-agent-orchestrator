@@ -2,6 +2,8 @@ import ast
 import unittest
 from pathlib import Path
 
+from tio_agent_orchestrator import tmf_server
+
 
 class TMFServerModuleTests(unittest.TestCase):
     def test_http_server_does_not_import_mock_tmf(self) -> None:
@@ -19,7 +21,14 @@ class TMFServerModuleTests(unittest.TestCase):
         self.assertNotIn("tools.mock_tmf", imported_modules)
         self.assertNotIn("mock_tmf", source)
 
+    def test_server_does_not_add_source_as_a_netconfig_node(self) -> None:
+        response = tmf_server.add_server_source(
+            "/resource-domain/netconfig/render",
+            {"PE1": "policy-map SLA-GUARD"},
+        )
+
+        self.assertEqual(response, {"PE1": "policy-map SLA-GUARD"})
+
 
 if __name__ == "__main__":
     unittest.main()
-
