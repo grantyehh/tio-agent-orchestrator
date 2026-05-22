@@ -4,6 +4,14 @@ from tio_agent_orchestrator.services import nl_to_tio, resource_renderer, tmf653
 
 
 class ServiceModuleTests(unittest.TestCase):
+    def test_nl_to_tio_extracts_latency_threshold_from_input(self) -> None:
+        tio = nl_to_tio.create_tio_intent({"nl": "確保星河銀行總部到所有分點延遲 p95 小於 30ms"})
+
+        self.assertEqual(tio["objective"]["statistic"], "p95")
+        self.assertEqual(tio["objective"]["operator"], "lt")
+        self.assertEqual(tio["objective"]["threshold"], 30)
+        self.assertEqual(tio["objective"]["unit"], "ms")
+
     def test_tmf_service_modules_build_end_to_end_payloads(self) -> None:
         tio = nl_to_tio.create_tio_intent({"nl": "確保星河銀行總部到所有分點延遲 p95 小於 50ms"})
         service_intent = tmf921.create_service_intent({"tio_jsonld": tio})
