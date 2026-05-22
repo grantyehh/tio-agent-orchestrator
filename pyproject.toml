@@ -7,11 +7,10 @@ name = "tio-agent-orchestrator"
 version = "0.1.0"
 description = "Agentic execution controller for NL/TIO to TMF-guided network config generation."
 requires-python = ">=3.11"
-dependencies = []
+dependencies = ["python-dotenv>=1.0"]
 
 [project.scripts]
 tio-agent = "tio_agent_orchestrator.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
-

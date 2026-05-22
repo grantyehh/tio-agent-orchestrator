@@ -4,8 +4,9 @@ import argparse
 import json
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 from .agent import ExecutionController, LLMExecutionController
-from .env import load_dotenv
 from .llm import OpenAIResponsesDecisionProvider, ScriptedDecisionProvider
 from .orchestrator import run_agentic_flow
 

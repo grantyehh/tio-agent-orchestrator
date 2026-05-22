@@ -33,9 +33,8 @@ state trace format.
 
 ## Run With The LLM Agent
 
-Set an OpenAI API key in `.env`, then run the LLM controller. The CLI reads
-`.env` from the project directory and does not override variables that are
-already exported in the shell.
+Set an OpenAI API key in `.env`, then run the LLM controller. The CLI loads
+`.env` with `python-dotenv`.
 
 ```bash
 OPENAI_API_KEY=...
