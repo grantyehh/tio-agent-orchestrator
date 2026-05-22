@@ -11,6 +11,7 @@ dependencies = ["python-dotenv>=1.0"]
 
 [project.scripts]
 tio-agent = "tio_agent_orchestrator.cli:main"
+tio-tmf-server = "tio_agent_orchestrator.tmf_server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

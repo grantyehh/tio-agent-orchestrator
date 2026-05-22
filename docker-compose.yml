@@ -1,0 +1,13 @@
+services:
+  tmf-server:
+    build:
+      context: .
+      dockerfile: Dockerfile.tmf-server
+    ports:
+      - "18080:18080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:18080/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+

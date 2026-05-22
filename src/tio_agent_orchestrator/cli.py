@@ -9,6 +9,7 @@ from dotenv import load_dotenv
 from .agent import ExecutionController, LLMExecutionController
 from .llm import OpenAIResponsesDecisionProvider, ScriptedDecisionProvider
 from .orchestrator import run_agentic_flow
+from .tools import build_http_tools
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -26,6 +27,13 @@ def main(argv: list[str] | None = None) -> int:
         help="Use a real OpenAI LLM brain, a local scripted LLM-brain smoke test, or deterministic fallback.",
     )
     parser.add_argument("--model", help="OpenAI model for --controller llm. Defaults to OPENAI_MODEL or gpt-5-mini.")
+    parser.add_argument(
+        "--tool-backend",
+        choices=["local", "http"],
+        default="local",
+        help="Run tools in-process or call TMF HTTP servers.",
+    )
+    parser.add_argument("--tmf-base-url", default="http://127.0.0.1:18080", help="Base URL for --tool-backend http.")
     args = parser.parse_args(argv)
 
     if bool(args.nl) == bool(args.jsonld):
@@ -40,6 +48,7 @@ def main(argv: list[str] | None = None) -> int:
         tio_jsonld=payload,
         max_steps=args.max_steps,
         controller=_build_controller(args.controller, args.model),
+        tools=build_http_tools(args.tmf_base_url) if args.tool_backend == "http" else None,
     )
     args.out_dir.mkdir(parents=True, exist_ok=True)
     (args.out_dir / "trace.json").write_text(

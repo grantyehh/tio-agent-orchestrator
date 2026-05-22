@@ -66,6 +66,38 @@ PYTHONPATH=src python3 -m tio_agent_orchestrator.cli \
 decision provider, so it verifies the agent loop without requiring an API key.
 `--controller rule` runs the deterministic fallback.
 
+## TMF HTTP Server Backend
+
+Run the TMF-shaped mock API as a local process:
+
+```bash
+PYTHONPATH=src python3 -m tio_agent_orchestrator.tmf_server \
+  --host 127.0.0.1 \
+  --port 18080
+```
+
+If installed as a package, the same server is available as `tio-tmf-server`.
+
+Or run it in a container:
+
+```bash
+docker compose up --build tmf-server
+```
+
+Then run the agent against the HTTP backend:
+
+```bash
+PYTHONPATH=src python3 -m tio_agent_orchestrator.cli \
+  --controller llm \
+  --tool-backend http \
+  --tmf-base-url http://127.0.0.1:18080 \
+  --nl "確保星河銀行總部到所有分點延遲 p95 小於 50ms" \
+  --out-dir out/http-llm-demo
+```
+
+In this mode, the LLM only chooses the next tool. TMF-shaped payloads come from
+the HTTP server response and are recorded in `trace.json`.
+
 Artifacts:
 
 ```text
