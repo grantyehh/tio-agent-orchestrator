@@ -10,6 +10,8 @@ class TraceStep:
     tool_name: str
     request: dict[str, Any]
     result: dict[str, Any]
+    reason: str = ""
+    controller: str = "rule"
 
 
 @dataclass
@@ -26,13 +28,23 @@ class AgentState:
     trace: list[TraceStep] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
 
-    def record(self, tool_name: str, request: dict[str, Any], result: dict[str, Any]) -> None:
+    def record(
+        self,
+        tool_name: str,
+        request: dict[str, Any],
+        result: dict[str, Any],
+        *,
+        reason: str = "",
+        controller: str = "rule",
+    ) -> None:
         self.trace.append(
             TraceStep(
                 step=len(self.trace) + 1,
                 tool_name=tool_name,
                 request=request,
                 result=result,
+                reason=reason,
+                controller=controller,
             )
         )
 
@@ -64,4 +76,3 @@ class AgentRunResult:
             trace=list(state.trace),
             errors=list(state.errors),
         )
-

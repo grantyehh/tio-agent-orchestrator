@@ -30,7 +30,13 @@ def run_agentic_flow(
 
         result = tool_registry[action.tool_name](action.request)
         _apply_result(state, action.tool_name, result)
-        state.record(action.tool_name, action.request, result)
+        state.record(
+            action.tool_name,
+            action.request,
+            result,
+            reason=action.reason,
+            controller=action.controller,
+        )
 
         if state.status in {"generated", "rejected"}:
             break
@@ -59,4 +65,3 @@ def _apply_result(state: AgentState, tool_name: str, result: dict[str, Any]) -> 
         state.resource_intent = result
     elif tool_name == "render_netconfig":
         state.netconfigs = {str(name): str(config) for name, config in result.items()}
-

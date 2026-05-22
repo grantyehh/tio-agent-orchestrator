@@ -31,13 +31,33 @@ The `ExecutionController` is rule-based for now. The class boundary is where an
 LLM planner can be introduced later without changing the tool contracts or
 state trace format.
 
-## Run
+## Run With The LLM Agent
+
+Set an OpenAI API key, then run the LLM controller. The LLM decides each next
+TMF-style tool call from the current state and the available action list.
+
+```bash
+export OPENAI_API_KEY="..."
+PYTHONPATH=src python3 -m tio_agent_orchestrator.cli \
+  --controller llm \
+  --nl "確保星河銀行總部到所有分點延遲 p95 小於 50ms" \
+  --out-dir out/llm-demo
+```
+
+Use `--model` or `OPENAI_MODEL` to override the default model.
+
+## Local Smoke Run
 
 ```bash
 PYTHONPATH=src python3 -m tio_agent_orchestrator.cli \
+  --controller scripted \
   --nl "確保星河銀行總部到所有分點延遲 p95 小於 50ms" \
   --out-dir out/demo
 ```
+
+`--controller scripted` uses the same LLM-controller path with a local scripted
+decision provider, so it verifies the agent loop without requiring an API key.
+`--controller rule` runs the deterministic fallback.
 
 Artifacts:
 
@@ -55,4 +75,3 @@ out/demo/
 ```bash
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
-

@@ -4,6 +4,8 @@ import argparse
 import json
 from pathlib import Path
 
+from .agent import ExecutionController, LLMExecutionController
+from .llm import OpenAIResponsesDecisionProvider, ScriptedDecisionProvider
 from .orchestrator import run_agentic_flow
 
 
@@ -13,6 +15,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--jsonld", type=Path, help="Existing TIO JSON-LD file.")
     parser.add_argument("--out-dir", type=Path, default=Path("out/agent-demo"))
     parser.add_argument("--max-steps", type=int, default=12)
+    parser.add_argument(
+        "--controller",
+        choices=["llm", "scripted", "rule"],
+        default="llm",
+        help="Use a real OpenAI LLM brain, a local scripted LLM-brain smoke test, or deterministic fallback.",
+    )
+    parser.add_argument("--model", help="OpenAI model for --controller llm. Defaults to OPENAI_MODEL or gpt-5-mini.")
     args = parser.parse_args(argv)
 
     if bool(args.nl) == bool(args.jsonld):
@@ -22,7 +31,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.jsonld:
         payload = json.loads(args.jsonld.read_text(encoding="utf-8"))
 
-    result = run_agentic_flow(nl=args.nl, tio_jsonld=payload, max_steps=args.max_steps)
+    result = run_agentic_flow(
+        nl=args.nl,
+        tio_jsonld=payload,
+        max_steps=args.max_steps,
+        controller=_build_controller(args.controller, args.model),
+    )
     args.out_dir.mkdir(parents=True, exist_ok=True)
     (args.out_dir / "trace.json").write_text(
         json.dumps([step.__dict__ for step in result.trace], ensure_ascii=False, indent=2) + "\n",
@@ -55,6 +69,25 @@ def main(argv: list[str] | None = None) -> int:
     return 0 if result.status == "generated" else 1
 
 
+def _build_controller(name: str, model: str | None) -> ExecutionController | LLMExecutionController:
+    if name == "rule":
+        return ExecutionController()
+    if name == "scripted":
+        return LLMExecutionController(
+            ScriptedDecisionProvider(
+                [
+                    {"tool_name": "nl_to_tio", "reason": "Convert NL to structured TIO."},
+                    {"tool_name": "tmf921_create_service_intent", "reason": "Create service-layer intent."},
+                    {"tool_name": "tmf638_resolve_inventory", "reason": "Resolve service inventory."},
+                    {"tool_name": "tmf657_build_quality_objective", "reason": "Build quality objective."},
+                    {"tool_name": "tmf653_build_service_test", "reason": "Build service test context."},
+                    {"tool_name": "tmf921_delegate_resource_intent", "reason": "Delegate resource intent."},
+                    {"tool_name": "render_netconfig", "reason": "Render candidate network config."},
+                ]
+            )
+        )
+    return LLMExecutionController(OpenAIResponsesDecisionProvider(model=model))
+
+
 if __name__ == "__main__":
     raise SystemExit(main())
-
