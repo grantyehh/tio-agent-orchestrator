@@ -17,7 +17,7 @@ NL or TIO JSON-LD
   -> repeat until render_netconfig or reject_intent
 ```
 
-The first implementation uses local mock tools with MCP-style boundaries:
+The local fallback uses in-process tools with MCP-style boundaries:
 
 - `nl_to_tio`
 - `tmf921_create_service_intent`
@@ -68,7 +68,7 @@ decision provider, so it verifies the agent loop without requiring an API key.
 
 ## TMF HTTP Server Backend
 
-Run the TMF-shaped mock API as a local process:
+Run the TMF service-module API as a local process:
 
 ```bash
 PYTHONPATH=src python3 -m tio_agent_orchestrator.tmf_server \

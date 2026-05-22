@@ -5,22 +5,22 @@ import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
-from .tools import mock_tmf
+from .services import nl_to_tio, resource_renderer, tmf653, tmf657, tmf638, tmf921
 
 
 ROUTES = {
-    "/nl-to-tio": mock_tmf.nl_to_tio,
-    "/tmf921/service-intents": mock_tmf.tmf921_create_service_intent,
-    "/tmf638/service-inventory/resolve": mock_tmf.tmf638_resolve_inventory,
-    "/tmf657/service-quality/objectives": mock_tmf.tmf657_build_quality_objective,
-    "/tmf653/service-tests": mock_tmf.tmf653_build_service_test,
-    "/tmf921/resource-intents": mock_tmf.tmf921_delegate_resource_intent,
-    "/resource-domain/netconfig/render": mock_tmf.render_netconfig,
+    "/nl-to-tio": nl_to_tio.create_tio_intent,
+    "/tmf921/service-intents": tmf921.create_service_intent,
+    "/tmf638/service-inventory/resolve": tmf638.resolve_service_inventory,
+    "/tmf657/service-quality/objectives": tmf657.build_quality_objective,
+    "/tmf653/service-tests": tmf653.build_service_test,
+    "/tmf921/resource-intents": tmf921.delegate_resource_intent,
+    "/resource-domain/netconfig/render": resource_renderer.render_netconfig,
 }
 
 
 class TMFRequestHandler(BaseHTTPRequestHandler):
-    server_version = "TIOAgentTMFMock/0.1"
+    server_version = "TIOAgentTMFServiceSimulator/0.1"
 
     def do_GET(self) -> None:
         if self.path == "/health":
@@ -72,13 +72,13 @@ class TMFRequestHandler(BaseHTTPRequestHandler):
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Run local TMF mock HTTP servers.")
+    parser = argparse.ArgumentParser(description="Run local TMF service HTTP modules.")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=18080)
     args = parser.parse_args(argv)
 
     server = ThreadingHTTPServer((args.host, args.port), TMFRequestHandler)
-    print(f"TMF mock server listening on http://{args.host}:{args.port}", flush=True)
+    print(f"TMF service server listening on http://{args.host}:{args.port}", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
