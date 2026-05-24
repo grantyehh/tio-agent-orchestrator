@@ -4,7 +4,7 @@ import json
 import urllib.request
 from typing import Any
 
-from .mock_tmf import Tool
+from .local_tmf import Tool
 
 
 ENDPOINTS = {
@@ -44,4 +44,3 @@ def _post_json(url: str, payload: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(body, dict):
         raise RuntimeError(f"Expected JSON object from {url}.")
     return body
-

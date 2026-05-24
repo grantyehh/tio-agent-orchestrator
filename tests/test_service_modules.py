@@ -4,6 +4,32 @@ from tio_agent_orchestrator.services import nl_to_tio, resource_renderer, tmf653
 
 
 class ServiceModuleTests(unittest.TestCase):
+    def test_quality_objective_reads_tio_intent_expectation_target(self) -> None:
+        tio = {
+            "@type": "Intent",
+            "id": "intent-tc001",
+            "intentExpectation": [
+                {
+                    "@type": "PropertyExpectation",
+                    "expectationTarget": [
+                        {
+                            "targetProperty": "evsla:latency",
+                            "matchCondition": "LESS_THAN",
+                            "targetValue": {"value": 30, "unit": "ms", "@type": "quan:Quantity"},
+                            "evsla:hasStatistic": "evsla:p95",
+                            "evsla:hasMeasurementMethod": "evsla:twamp",
+                        }
+                    ],
+                }
+            ],
+        }
+
+        quality = tmf657.build_quality_objective({"tio_jsonld": tio})
+
+        self.assertEqual(quality["metric"], "latency")
+        self.assertEqual(quality["statistic"], "p95")
+        self.assertEqual(quality["threshold"], {"operator": "lt", "value": 30, "unit": "ms"})
+
     def test_nl_to_tio_extracts_latency_threshold_from_input(self) -> None:
         tio = nl_to_tio.create_tio_intent({"nl": "確保星河銀行總部到所有分點延遲 p95 小於 30ms"})
 

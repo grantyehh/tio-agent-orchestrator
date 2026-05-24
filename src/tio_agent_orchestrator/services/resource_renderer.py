@@ -17,6 +17,7 @@ def render_netconfig(request: dict[str, Any]) -> dict[str, Any]:
     operator = threshold.get("operator", "lt")
     value = threshold.get("value", 50)
     unit = threshold.get("unit", "ms")
+    metric = objective.get("metric", "latency")
     statistic = objective.get("statistic", "p95")
     frequency = probe_profile.get("frequencySeconds", 30)
     base_ip = str(probe_profile.get("targetBaseIp", "10.0.0.1"))
@@ -27,6 +28,7 @@ def render_netconfig(request: dict[str, Any]) -> dict[str, Any]:
             sla_id=100 + index,
             target_ip=_offset_ip(base_ip, index),
             test_measure=test_measure,
+            metric=str(metric),
             statistic=str(statistic),
             operator=str(operator),
             value=value,
@@ -60,6 +62,7 @@ def _render_node_config(
     sla_id: int,
     target_ip: str,
     test_measure: str,
+    metric: str,
     statistic: str,
     operator: str,
     value: Any,
@@ -72,7 +75,7 @@ def _render_node_config(
         "policy-map SLA-GUARD",
         " class REALTIME",
         "  set dscp ef",
-        f"  remark latency-{statistic} {operator} {value}{unit}",
+        f"  remark {metric}-{statistic} {operator} {value}{unit}",
         "!",
         f"ip sla {sla_id}",
         f" {operation} {target_ip} 5000" if operation == "udp-jitter" else f" {operation} {target_ip}",

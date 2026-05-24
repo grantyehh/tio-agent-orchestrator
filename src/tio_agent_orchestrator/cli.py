@@ -9,6 +9,7 @@ from dotenv import load_dotenv
 from .agent import ExecutionController, LLMExecutionController
 from .llm import OpenAIResponsesDecisionProvider, ScriptedDecisionProvider
 from .orchestrator import run_agentic_flow
+from .summary import build_operational_summary
 from .tools import build_http_tools
 
 
@@ -71,6 +72,10 @@ def main(argv: list[str] | None = None) -> int:
             indent=2,
         )
         + "\n",
+        encoding="utf-8",
+    )
+    (args.out_dir / "summary.json").write_text(
+        json.dumps(build_operational_summary(result), ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     config_dir = args.out_dir / "netconfig"
